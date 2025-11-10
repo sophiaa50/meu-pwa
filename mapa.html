@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa</title>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""> </script>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+
+
+<body>
+    <header> MAPA</header> 
+    <div id="map"></div> <!-- Aqui criamos uma divisão no site, d mapa-->
+    <button id="botaoFavoritos"> Favoritos </button> <!-- Aqui criamos m botão de favoritos onde vamos adicionar nossos lugares nesse site-->
+  <div id="listaFavoritos"> <!-- aqui vamos criar outra div e colocaremos uma id listaFavoritos para ela -->
+<H3> Seus Lugares Favoritos</H3> <!-- dentro dessa div temos o titulo Luares Favoritos -->
+<ul id="lista"> </ul> <!-- e aqui criamos uma lista nao ordenada " unordered list" para a lista de favoritos-->
+
+  </div>
+<footer> 
+    <h1> Todos os direitos reservados a: Sophia Alessandra.  <br> 
+        2025 - Toda hora e glória a Deus </h1>  </footer>
+    <script>
+        var map = L.map('map').setView([48.85905259248704, 2.2939303274975633], 17); //onde o mapa vai inicializar, e com que tamanho de "zoom"
+
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+        }).addTo(map); //não entendi muitoo bem essa parte professor e faltei na segunda, na próxima aula gostaria que me explicasse por favor
+
+        var marker = L.marker([48.85905259248704, 2.2939303274975633]).addTo(map); //adiciona um marcador(PopUp) nessa coordenada geografica
+
+        var circle = L.circle([48.85905259248704, 2.2939303274975633], { //adiciona um circulo nessa coordenada geografica
+            color: 'blue', //cor da borda do circulo
+            fillColor: 'black', //cor dentro do circulo
+            fillOpacity: 0.3, //opacidade de dentro do circulo
+            radius: 50 //O quão "grande" o circulo vai ser
+        }).addTo(map); //adiciona no mapa
+
+        marker.bindPopup("<i>Eu sou um marcador (PopUp)</i>"); //ao clicar no marcador(PopUp, aparecerá esta mensagem
+        circle.bindPopup("<i> Eu sou um círculo</i>"); //ao clicar no circulo no mapa, aparecerá esta mensagem
+
+        var popup = L.popup()
+            .setLatLng([48.85885339084852, 2.295287416310706]) //nessa exata coordenada geografica...
+            .setContent("<i> Eu sou um lago do parque All Paul Deschanel. </i> ") //...aparecerá essa mensagem
+            .openOn(map);
+
+        var popup = L.popup();
+
+        function onMapClick(e) {
+            popup
+                .setLatLng(e.latlng)
+                .setContent(" " + e.latlng.toString()) //essa linha exibirá a cordenada para o usuario
+                .openOn(map);
+        } //nessa funcao ao ciclar mostramos as coordenadas geograficas
+
+        map.on('click', onMapClick); //executará ao clicar em determinado ponto do mapa
+
+           var fav = [];  //criamos uma var que recebe uma lita, array com os lugares que desejamos adicionar 
+
+        function onMapClick(e) { //ao clcilar no mapa
+
+            const { lat, lng } = e.latlng;
+
+            //criamos um prompt uma funcao que pede para que o usuario digite algo
+
+            const marcador = prompt("Adicione o melhor nome para você, para este lugar :) ");
+
+
+            //se não estiver vazio, executa
+            if (marcador === "") {
+                alert("Campo de texto vazio! Digite um lugar!");
+
+            }
+
+            var marker = L.marker([lat, lng]) //o L marker é uma função do leaft para CRIAR as coisas, nesse caso esta sendo criado um marcador
+                .addTo(map) //ai ele adiciona o marcador no mapa
+                .bindPopup(marcador) //i bindpopup "vincula" uma janelinha de texto ao objeto, nessse caso O l marker
+                .openPopup(); // e o open faz ele abrir automaticamente 
+
+           fav.push({ nome: marcador, lat, lng, marker });
+
+         atualizarFav () ;
+
+        };
+
+        function atualizarFav () {
+
+              const lista = document.getElementById("lista"); //esta linha pega todos os elementos dentro de "lista", que declaramos no html la em cima 
+              lista.innerHTML = ""; // e limpa isso. Eu nao entendi muito bem esse limpa mas pesquisei e, antes que voce adicione um item, para a maquina, ao inves de só adiciona-lo, fica mais facil para ela limpar todos os items dentro da lista e depois adicionar o novo item + os items anteriores
+
+             fav.forEach((item) => { //para cada item faça:
+
+             const li = document.createElement("li"); //cria um elemento que é o li, que significa "list item", item dentro da lista nesse caso desordenada
+             li.textContent = item.nome; //aqui cada li terá um nome, que foi dado pelo usuario, pode ser "CASA"
+
+
+            li.onclick = () => { //quando um item da lista for clicado ocorrerá:
+
+            map.setView([item.lat, item.lng], 18); //18 de zoom
+            item.marker.openPopup(); //abre o popup automaticamente
+            };
+            
+            lista.appendChild(li)//aqui colocamos as li, dentro do elemento lista, que declaramos np HTML
+
+
+
+            }
+
+             );
+
+
+
+        }
+
+
+             const btnFav = document.getElementById("botaoFavoritos");
+             const listaFav = document.getElementById("listaFavoritos");
+
+            btnFav.onclick = () => {
+
+
+            listaFav.style.display = listaFav.style.display === "none" ? "block" : "none";
+        
+         //quando voce clica no botao favoritos, se a lista esta escondida ele mostra, se voce clicla e esta aparecendo ele esconde
+
+
+            };
+
+
+        //SERVICE WORKER
+
+if("serviceWorker" in navigator) {
+navigator.serviceWorker.register("service-worker.js")
+.then(()  =>console.log("O service worker está registrado")) 
+.catch(err => console.log("Erro no registro do service worker", err)); 
+}
+
+    </script>
+</body>
+
+</html>
